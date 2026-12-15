@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>분리배출 놀이터</title>
-<meta name="claude:search" content="초등학생을 위한 분리배출 연습 게임입니다. 화면에 나오는 물건을 플라스틱류, 투명 페트, 종이류, 종이팩, 비닐류, 유리류, 캔류, 일반 쓰레기, 스티로폼, 폐의약품, 폐건전지 수거함 중 알맞은 곳으로 끌어다 놓거나 눌러서 버립니다. 밝은 하늘색 화면에 색색의 수거함과 웃는 지구 캐릭터가 있고, 문제마다 배출 요령을 알려 주고, 끝나면 이름과 점수가 적힌 결과 카드를 보여 줍니다.">
+<meta name="claude:search" content="초등학생을 위한 분리배출 연습 게임입니다. 화면에 나오는 물건을 플라스틱류, 투명 페트, 종이류, 종이팩, 비닐류, 유리류, 캔류, 일반 쓰레기, 스티로폼, 폐의약품, 폐건전지 수거함 중 알맞은 곳으로 끌어다 놓거나 눌러서 버립니다. 밝은 하늘색 화면에 색색의 수거함과 웃는 지구 캐릭터가 있고, 첫 화면에서 기본 또는 심화 단계를 고르고, 심화에서는 버리기 전 준비 방법과 제한 시간이 더해집니다. 문제마다 배출 요령을 알려 주고, 끝나면 이름과 점수가 적힌 결과 카드를 보여 줍니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -56,6 +56,31 @@ main .wrap{padding-block:20px 28px}
 #ghost{position:fixed;width:110px;height:110px;pointer-events:none;z-index:9;display:none;transform:translate(-50%,-50%) rotate(-6deg)}
 .bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;width:100%}
 .bar i{display:block;height:100%;background:var(--sun);width:0;transition:width .3s}
+.lv[hidden]{display:none}.lv{display:flex;background:rgba(0,0,0,.18);border-radius:999px;padding:3px}
+.lv button{border:0;background:transparent;color:#fff;border-radius:999px;min-height:40px;padding:0 16px;font-size:19px}
+.lv button.on{background:var(--sun);color:#3a2a00}
+.tbar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;width:100%}
+.tbar i{display:block;height:100%;background:var(--no);width:100%}
+.prep{width:100%;text-align:left}
+.pq{font-family:Jua,sans-serif;font-size:20px;margin:4px 0 8px;text-align:center}
+#opts{display:grid;gap:8px}
+#opts button{min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-family:"Gowun Dodum",sans-serif;font-size:17px;text-align:left;padding:8px 14px}
+#opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+#opts button.wrong{border-color:var(--no);background:color-mix(in srgb,var(--no) 14%,var(--card))}
+#opts.locked button{cursor:default}
+#opts.locked button:not(.right):not(.wrong){opacity:.55}
+.home{text-align:center}
+.home h2{font-size:clamp(30px,5vw,42px);margin:4px 0 16px;line-height:1.1}
+.lvcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:820px;margin:0 auto}
+@media(max-width:600px){.lvcards{grid-template-columns:minmax(0,1fr)}}
+.lvc{background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:24px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 6px 0 var(--line)}
+.lvc b{font-family:Jua,sans-serif;font-weight:400;font-size:44px;line-height:1;color:var(--sky)}
+.lvc.adv b{color:var(--no)}
+.lvc span{font-family:"Gowun Dodum",sans-serif;font-size:18px}
+.lvc small{font-family:"Gowun Dodum",sans-serif;font-size:15px;color:var(--soft)}
+.lvc:hover{border-color:var(--sun)}
+.lvc:active{transform:translateY(3px);box-shadow:0 3px 0 var(--line)}
+.cnt{margin:22px 0 0;font-family:Jua,sans-serif;font-size:20px}
 .rules{background:var(--sky);color:#fff}
 .rules .wrap{padding-block:clamp(28px,4vw,48px)}
 .rules h2{font-size:clamp(28px,4vw,40px);margin:0 0 14px;line-height:1.05}
@@ -111,9 +136,10 @@ main .wrap{padding-block:20px 28px}
     </svg>
     <div>
       <h1>분리배출 놀이터</h1>
-      <p>물건을 알맞은 수거함에 넣어 지구를 웃게 해 주세요!</p>
+      <p>물건을 알맞은 수거함에 넣어 지구를 웃게 해 주세요! 잘하게 되면 심화 단계에 도전해요.</p>
     </div>
     <div class="hud">
+      <div class="lv" id="lv" role="group" aria-label="단계"><button data-l="basic" class="on">기본</button><button data-l="adv">심화</button></div>
       <span class="pill" id="qno">1 / 12</span>
       <span class="pill" id="score">점수 0</span>
     </div>
@@ -123,13 +149,37 @@ main .wrap{padding-block:20px 28px}
 
 <main>
   <div class="wrap">
+    <section class="home" id="home">
+      <h2>어떤 단계로 할까요?</h2>
+      <div class="lvcards">
+        <button class="lvc" data-l="basic">
+          <b>기본</b>
+          <span>물건을 보고 알맞은 수거함에 넣어요.</span>
+          <small>물건 28가지 · 시간 제한 없음</small>
+        </button>
+        <button class="lvc adv" data-l="adv">
+          <b>심화</b>
+          <span>헷갈리는 물건이 나오고, 버리기 전에 어떻게 준비할지도 골라요.</span>
+          <small>물건 40가지 · 한 문제 20초 · 빨리 풀면 보너스</small>
+        </button>
+      </div>
+      <p class="cnt">문제 수</p>
+      <div class="modes" id="hmodes">
+        <button data-n="12" class="on">12문제</button>
+        <button data-n="20">20문제</button>
+        <button data-n="0">모든 물건</button>
+      </div>
+    </section>
+
     <section class="stage" id="play">
       <div class="desk">
         <div class="bar"><i id="prog"></i></div>
-        <p class="q">이 물건은 어디에 버릴까요? 끌어다 놓거나, 수거함을 눌러 보세요.</p>
+        <div class="tbar" id="tbarw" hidden><i id="tbar"></i></div>
+        <p class="q" id="q">이 물건은 어디에 버릴까요? 끌어다 놓거나, 수거함을 눌러 보세요.</p>
         <div id="item" role="img" aria-label=""></div>
         <h2 id="iname"></h2>
         <p id="idesc"></p>
+        <div class="prep" id="prep" hidden><p class="pq" id="pq"></p><div id="opts"></div></div>
         <div class="tipbox" id="tip"><h3 id="tipt"></h3><p id="tipp"></p></div>
         <button class="next" id="next" hidden>다음 물건</button>
         <button class="ghostb" id="restart">처음부터 다시</button>
@@ -151,6 +201,7 @@ main .wrap{padding-block:20px 28px}
       <p class="hint">이 카드를 캡처해서 선생님께 보내 주세요.</p>
       <div class="acts">
         <button class="next" id="again">다시 하기</button>
+        <button class="ghostb" id="gohome">처음 화면</button>
         <button class="ghostb" id="save">이미지로 저장</button>
       </div>
       <div class="modes" id="modes">
@@ -232,7 +283,19 @@ const S={
  pills:sh+'<rect x="18" y="32" width="64" height="40" rx="6" fill="#dfe6ee" stroke="#9aa7b6" stroke-width="2"/><g fill="#fff" stroke="#9aa7b6" stroke-width="2">'+[30,50,70].map(x=>`<circle cx="${x}" cy="44" r="6"/><circle cx="${x}" cy="62" r="6"/>`).join('')+'</g><circle cx="30" cy="44" r="4" fill="#ff7a59"/><circle cx="70" cy="62" r="4" fill="#ff7a59"/>',
  syrup:sh+'<rect x="40" y="10" width="20" height="12" rx="2" fill="#fff" stroke="#c9c9c9"/><path d="M36 22h28v8q6 2 6 10v42q0 8-8 8H38q-8 0-8-8V40q0-8 6-10z" fill="#c9762f" fill-opacity=".85"/><rect x="30" y="48" width="40" height="22" fill="#fff"/><path d="M50 52v14M43 59h14" stroke="#e5484d" stroke-width="4"/>',
  battery:sh+'<g transform="rotate(-20 50 50)"><rect x="36" y="16" width="28" height="70" rx="4" fill="#222"/><rect x="36" y="16" width="28" height="22" rx="4" fill="#f2a614"/><rect x="44" y="10" width="12" height="7" rx="2" fill="#bbb"/><text x="50" y="66" font-size="15" text-anchor="middle" font-family="Jua,sans-serif" fill="#f2a614">AA</text></g>',
- coin:sh+'<circle cx="50" cy="54" r="30" fill="#d0d5dc" stroke="#9aa3ae" stroke-width="3"/><circle cx="50" cy="54" r="20" fill="none" stroke="#9aa3ae" stroke-width="2"/><text x="50" y="60" font-size="16" text-anchor="middle" font-family="Jua,sans-serif" fill="#6b7480">CR</text>'
+ coin:sh+'<circle cx="50" cy="54" r="30" fill="#d0d5dc" stroke="#9aa3ae" stroke-width="3"/><circle cx="50" cy="54" r="20" fill="none" stroke="#9aa3ae" stroke-width="2"/><text x="50" y="60" font-size="16" text-anchor="middle" font-family="Jua,sans-serif" fill="#6b7480">CR</text>',
+ receipt:sh+'<path d="M30 8h40v78l-5-4-5 4-5-4-5 4-5-4-5 4-5-4-5 4z" fill="#fff" stroke="#cfcfcf" stroke-width="2"/><path d="M38 20h24M36 32h28M36 40h20M36 48h26M36 56h18M36 68h28" stroke="#9a9a9a" stroke-width="3"/>',
+ bowl:sh+'<path d="M14 46h40l-6 12 8 6-6 18H30q-14-8-16-36z" fill="#fbfbfb" stroke="#b9c4d2" stroke-width="2"/><path d="M14 46h40" stroke="#3567c8" stroke-width="4"/><path d="M62 52h24q-2 24-16 32l-6-12 6-8z" fill="#fbfbfb" stroke="#b9c4d2" stroke-width="2"/><path d="M62 52h24" stroke="#3567c8" stroke-width="4"/><path d="M24 66q8 4 18 0" stroke="#3567c8" stroke-width="2" fill="none"/>',
+ brownb:bottle('#9c5b26','#5a3518','#f0d9a8'),
+ noodle:sh+'<path d="M24 24h52l-6 64H30z" fill="#fff" stroke="#d6d2c4" stroke-width="2"/><ellipse cx="50" cy="24" rx="26" ry="6" fill="#f3efe4" stroke="#d6d2c4" stroke-width="2"/><path d="M30 34q8 10 4 24M46 32q4 14-2 26M62 34q-4 12 2 20" stroke="#e0552f" stroke-width="5" opacity=".55" fill="none" stroke-linecap="round"/>',
+ icepack:sh+'<rect x="18" y="22" width="64" height="62" rx="12" fill="#bfe5ff" stroke="#6fb4e6" stroke-width="2"/><path d="M50 34v38M34 43l32 20M34 63l32-20" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M24 30q4-4 10-4" stroke="#fff" stroke-width="3" opacity=".7" fill="none"/>',
+ toothbrush:sh+'<g transform="rotate(-40 50 50)"><rect x="46" y="30" width="9" height="62" rx="4" fill="#38b6a0"/><rect x="44" y="6" width="13" height="26" rx="4" fill="#38b6a0"/><g fill="#fff" stroke="#9adbd0">'+[8,14,20,26].map(y=>`<rect x="34" y="${y}" width="11" height="4" rx="2"/>`).join('')+'</g></g>',
+ bubble:sh+'<rect x="14" y="22" width="72" height="62" rx="6" fill="#e9f6ff" stroke="#9ccbe8" stroke-width="2"/><g fill="#fff" stroke="#9ccbe8" stroke-width="1.5">'+[32,48,64].map(y=>[26,40,54,68].map(x=>`<circle cx="${x+(y===48?6:0)}" cy="${y}" r="5.5"/>`).join('')).join('')+'</g>',
+ glove:sh+'<path d="M30 90V52l-8-14q-3-6 2-8t9 4l3 6V16q0-5 5-5t5 5v24-30q0-5 5-5t5 5v30-26q0-5 5-5t5 5v28-18q0-5 5-5t5 5v38q0 10-6 16v12z" fill="#ffd23f" stroke="#e0a800" stroke-width="2"/><rect x="28" y="80" width="44" height="10" fill="#e0a800"/>',
+ ointment:sh+'<g transform="rotate(-25 50 50)"><path d="M24 40h46l8 4v12l-8 4H24z" fill="#f4f6f9" stroke="#a9b4c2" stroke-width="2"/><rect x="78" y="44" width="10" height="12" rx="2" fill="#e5484d"/><path d="M24 38v24" stroke="#a9b4c2" stroke-width="5"/><rect x="34" y="44" width="26" height="12" rx="2" fill="#e5484d" opacity=".85"/><path d="M47 46v8M43 50h8" stroke="#fff" stroke-width="2"/></g>',
+ spray:sh+'<rect x="34" y="24" width="32" height="66" rx="6" fill="#4f6fe0"/><path d="M38 24q12-10 24 0z" fill="#c9ced6"/><rect x="44" y="8" width="12" height="10" rx="2" fill="#fff" stroke="#aab1bc"/><path d="M56 12h8" stroke="#aab1bc" stroke-width="3"/><rect x="34" y="46" width="32" height="18" fill="#fff" opacity=".9"/><rect x="38" y="30" width="4" height="54" fill="#fff" opacity=".35"/>',
+ wrap:sh+'<path d="M22 50q-6-16 10-20 8-14 22-6 16-4 18 12 12 10 2 22 0 16-18 14-10 10-24 0-16-4-10-22z" fill="#eef6fb" fill-opacity=".85" stroke="#b6cbd8" stroke-width="2"/><circle cx="40" cy="50" r="7" fill="#d9572c" opacity=".55"/><circle cx="60" cy="62" r="5" fill="#d9a12c" opacity=".55"/><path d="M34 40q14 4 26-2" stroke="#b6cbd8" stroke-width="2" fill="none"/>',
+ eggtray:sh+'<rect x="10" y="40" width="80" height="40" rx="4" fill="#c8bfae"/><g fill="#d9d1c1" stroke="#ada38f" stroke-width="1.5">'+[22,40,58,76].map(x=>`<circle cx="${x}" cy="52" r="7"/><circle cx="${x}" cy="70" r="7"/>`).join('')+'</g><ellipse cx="40" cy="48" rx="6" ry="7" fill="#fff6e8"/>'
 };
 
 // ---------- items ----------
@@ -264,8 +327,51 @@ const ITEMS=[
  {s:'pills',n:'먹다 남은 알약',d:'유통 기한이 지났어요.',b:'med',t:'약은 땅과 물을 오염시켜요. 약국이나 보건소의 전용 수거함에 가져가요.'},
  {s:'syrup',n:'남은 물약',d:'감기 시럽이에요.',b:'med',t:'물약도 폐의약품! 하수구에 버리지 말고 약국·보건소 수거함에 가져가요.'},
  {s:'battery',n:'다 쓴 건전지',d:'리모컨에서 꺼냈어요.',b:'bat',t:'건전지에는 해로운 물질이 있어요. 폐건전지 전용 수거함에 넣어요.'},
- {s:'coin',n:'동전 모양 건전지',d:'시계에서 꺼냈어요.',b:'bat',t:'작아도 건전지예요! 폐건전지 전용 수거함에 넣어요.'}
+ {s:'coin',n:'동전 모양 건전지',d:'시계에서 꺼냈어요.',b:'bat',t:'작아도 건전지예요! 폐건전지 전용 수거함에 넣어요.'},
+ {a:1,s:'receipt',n:'영수증',d:'반들반들한 종이예요.',b:'trash',t:'영수증은 특수한 종이(감열지)라 재활용이 안 돼요. 일반 쓰레기로 버려요.',p:['그대로 종량제 봉투에 넣는다','종이류와 함께 묶는다','물에 불려 신문지와 섞는다']},
+ {a:1,s:'bowl',n:'깨진 사기그릇',d:'도자기로 된 밥그릇이에요.',b:'trash',t:'도자기는 유리가 아니에요! 신문지에 싸서 일반 쓰레기로 버려요. 양이 많으면 불연성 전용 마대를 써요.',p:['신문지에 싸서 종량제 봉투에 넣는다','유리류 수거함에 넣는다','조각을 맨손으로 모아 캔류에 넣는다']},
+ {a:1,s:'brownb',n:'갈색 페트병',d:'색깔이 있는 페트병이에요.',b:'plastic',t:'색깔 있는 페트병은 투명 페트가 아니라 플라스틱류예요. 투명 페트만 따로 모아요.',p:['비우고 헹군 뒤 라벨을 뗀다','라벨을 붙인 채 투명 페트와 섞는다','음료를 조금 남겨 둔다']},
+ {a:1,s:'noodle',n:'국물 밴 컵라면 용기',d:'빨간 얼룩이 씻어도 안 지워져요.',b:'trash',t:'씻어도 이물질이 남는 용기는 재활용이 어려워요. 일반 쓰레기로 버려요.',p:['종량제 봉투에 넣는다','얼룩째 스티로폼 수거함에 넣는다','국물을 담아 둔 채 버린다']},
+ {a:1,s:'icepack',n:'젤 아이스팩',d:'안에 젤이 들어 있어요.',b:'trash',t:'젤 아이스팩은 재활용이 안 돼요. 다시 쓰거나 일반 쓰레기로! 젤을 하수구에 버리면 물이 오염돼요.',p:['다시 쓰거나 그대로 종량제 봉투에 넣는다','잘라서 젤을 하수구에 버린다','비닐류 수거함에 넣는다']},
+ {a:1,s:'toothbrush',n:'헌 칫솔',d:'플라스틱 손잡이와 솔이 붙어 있어요.',b:'trash',t:'칫솔은 여러 재질이 붙어 있어 나누기 어려워요. 일반 쓰레기로 버려요.',p:['그대로 종량제 봉투에 넣는다','플라스틱류에 넣는다','솔만 뽑아 비닐류에 넣는다']},
+ {a:1,s:'bubble',n:'뽁뽁이(에어캡)',d:'택배 상자 안에 들어 있었어요.',b:'vinyl',t:'에어캡은 비닐류예요. 붙어 있는 테이프와 스티커를 떼고 내요.',p:['테이프와 스티커를 뗀다','하나하나 터뜨려 종이류에 넣는다','상자에 붙인 채 낸다']},
+ {a:1,s:'glove',n:'찢어진 고무장갑',d:'설거지할 때 쓰던 장갑이에요.',b:'trash',t:'고무장갑은 재활용이 안 돼요. 일반 쓰레기로 버려요.',p:['그대로 종량제 봉투에 넣는다','비닐류에 넣는다','플라스틱류에 넣는다']},
+ {a:1,s:'ointment',n:'다 쓴 연고',d:'상처에 바르던 약이에요.',b:'med',t:'연고도 의약품이에요! 뚜껑을 닫아 약국이나 보건소의 전용 수거함에 가져가요.',p:['뚜껑을 닫아 약국·보건소에 가져간다','남은 연고를 짜서 하수구에 버린다','캔류에 넣는다']},
+ {a:1,s:'spray',n:'다 쓴 스프레이 캔',d:'칙칙 뿌리는 캔이에요.',b:'can',t:'어른과 함께 바람이 잘 통하는 밖에서 가스를 모두 뺀 뒤 캔류로 내요. 불 가까이 두면 위험해요!',p:['어른과 함께 가스를 모두 뺀다','가스가 남은 채 버린다','불에 태워 부피를 줄인다']},
+ {a:1,s:'wrap',n:'음식물 묻은 랩',d:'반찬통을 덮었던 랩이에요.',b:'trash',t:'이물질이 묻은 비닐은 일반 쓰레기예요. 깨끗한 비닐만 비닐류로 내요.',p:['그대로 종량제 봉투에 넣는다','묻은 채로 비닐류에 넣는다','종이류와 함께 묶는다']},
+ {a:1,s:'eggtray',n:'종이 계란판',d:'회색 종이로 만든 판이에요.',b:'paper',t:'종이 계란판은 종이류! 투명한 플라스틱 계란판은 플라스틱류예요.',p:['깨진 껍데기를 털어 낸다','껍데기가 붙은 채 낸다','물에 불려 부피를 줄인다']}
 ];
+const P={
+ water:['물을 비우고 라벨을 떼어 찌그러뜨린다','뚜껑을 닫은 채 물이 든 그대로 넣는다','라벨은 붙여 둔 채 물만 버린다'],
+ cider:['헹구고 라벨을 뗀 뒤 찌그러뜨린다','남은 사이다를 그대로 둔다','라벨만 떼고 사이다는 남겨 둔다'],
+ shampoo:['남은 샴푸를 헹궈 낸다','샴푸가 남은 채로 넣는다','통을 가위로 잘게 자른다'],
+ yogurt:['은박 뚜껑을 떼고 헹군다','뚜껑을 붙인 채 넣는다','남은 요구르트를 그대로 둔다'],
+ cup:['음료를 비우고 헹군 뒤 빨대는 따로 버린다','빨대를 꽂은 채로 넣는다','얼음을 남긴 채 넣는다'],
+ detergent:['내용물을 비우고 물기를 없앤다','세제를 반쯤 남겨 둔다','뚜껑을 테이프로 감는다'],
+ news:['젖지 않게 펴서 묶는다','물에 적셔 부피를 줄인다','비닐봉지에 넣어 묶는다'],
+ note:['스프링이나 비닐 표지가 있으면 뗀다','스프링째 그대로 넣는다','물에 불려 둔다'],
+ cbox:['테이프와 송장을 떼고 납작하게 접는다','테이프를 붙인 채 넣는다','안에 완충재를 넣어 둔다'],
+ milk:['헹궈서 펼친다','우유를 남긴 채 넣는다','신문지와 함께 묶는다'],
+ juice:['빨대를 빼고 헹군다','빨대를 꽂은 채 넣는다','주스를 남겨 둔다'],
+ snack:['부스러기를 털어 낸다','과자를 남긴 채 넣는다','종이와 함께 묶는다'],
+ ramen:['스프 가루를 털어 낸다','라면 국물을 담아 둔다','종이류와 섞는다'],
+ plasticbag:['음식물이 묻지 않았는지 확인한다','다른 쓰레기를 담아 묶는다','물에 적셔 둔다'],
+ glassb:['뚜껑을 분리하고 헹군다','깨뜨려서 부피를 줄인다','뚜껑을 닫은 채 넣는다'],
+ jam:['잼을 긁어 내고 씻은 뒤 뚜껑을 분리한다','잼이 남은 채 넣는다','뚜껑을 닫아 둔다'],
+ soda:['비우고 헹군 뒤 찌그러뜨린다','남은 음료를 그대로 둔다','빨대를 꽂아 둔다'],
+ tuna:['기름을 닦고 헹군다','기름이 남은 채 넣는다','뚜껑을 떼어 일반 쓰레기에 넣는다'],
+ broken:['신문지에 싸서 종량제 봉투에 넣는다','조각째 유리류 수거함에 넣는다','맨손으로 조각을 모은다'],
+ tissue:['그대로 종량제 봉투에 넣는다','펴서 종이류와 묶는다','물로 헹군다'],
+ pizza:['기름 묻은 부분은 종량제 봉투에 넣는다','기름이 묻은 채 종이류에 넣는다','비닐에 싸서 비닐류에 넣는다'],
+ pen:['그대로 종량제 봉투에 넣는다','플라스틱류에 넣는다','잉크를 짜낸 뒤 캔류에 넣는다'],
+ foambox:['테이프와 스티커를 뗀다','테이프를 붙인 채 넣는다','잘게 부숴서 넣는다'],
+ foamtray:['씻고 랩을 벗긴다','랩을 씌운 채 넣는다','핏물이 남은 채 넣는다'],
+ pills:['약국·보건소 수거함에 가져간다','변기에 버린다','종량제 봉투에 넣는다'],
+ syrup:['뚜껑을 잘 닫아 약국·보건소에 가져간다','싱크대에 붓는다','물과 섞어 버린다'],
+ battery:['전용 수거함에 넣는다','종량제 봉투에 넣는다','캔류에 넣는다'],
+ coin:['전용 수거함에 넣는다','종량제 봉투에 넣는다','캔류에 넣는다']
+};
+ITEMS.forEach(it=>{it.p=it.p||P[it.s]});
 
 // ---------- bin drawing ----------
 const binSvg=b=>{const dark=b.id==='foam';const sym=dark?'#8a8676':'#fff';return `<svg viewBox="0 0 64 70" aria-hidden="true"><ellipse cx="32" cy="66" rx="24" ry="3" fill="#000" opacity=".12"/><path d="M10 20h44l-4 44H14z" fill="${b.c}"/><path d="M10 20h44l-1 8H11z" fill="#000" opacity=".12"/><rect x="6" y="12" width="52" height="9" rx="4" fill="${b.c}"/><rect x="6" y="12" width="52" height="9" rx="4" fill="#fff" opacity=".25"/><rect x="24" y="6" width="16" height="7" rx="3" fill="${b.c}"/><path d="M24 44a8 8 0 0 1 14-5l-2-4h6v6l-2-2M40 48a8 8 0 0 1-14 5l2 4h-6v-6l2 2" stroke="${sym}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
@@ -275,41 +381,80 @@ document.getElementById('guide').innerHTML=BINS.map(b=>`<div style="--c:${b.c}">
 
 // ---------- state ----------
 const $=id=>document.getElementById(id);
-let st={n:12,order:[],i:0,score:0,miss:[],answered:false,done:false};
+const TL=20,LV={basic:'기본',adv:'심화'};
+let st={lv:'basic',n:12,order:[],i:0,score:0,right:0,prepRight:0,miss:[],answered:false,done:false};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function newGame(n){
-  const idx=shuffle(ITEMS.map((_,i)=>i));
-  st={n,order:n?idx.slice(0,n):idx,i:0,score:0,miss:[],answered:false,done:false};
-  render();
+const isAdv=()=>st.lv==='adv';
+function newGame(n,lv){
+  lv=lv||st.lv||'basic';
+  const basic=shuffle(ITEMS.map((_,i)=>i).filter(i=>!ITEMS[i].a)),hard=shuffle(ITEMS.map((_,i)=>i).filter(i=>ITEMS[i].a));
+  let order;
+  if(lv==='basic')order=n?basic.slice(0,n):basic;
+  else order=n?shuffle(hard.slice(0,Math.ceil(n*2/3)).concat(basic.slice(0,n-Math.min(hard.length,Math.ceil(n*2/3))))):shuffle(hard.concat(basic));
+  st={lv,n,order,i:0,score:0,right:0,prepRight:0,miss:[],answered:false,done:false,home:false};
+  enterItem();render();
 }
+function enterItem(){st.step=isAdv()?'prep':'bin';st.pk=null;st.prepOk=null;st.t=TL;st.opt=shuffle([0,1,2])}
 function face(mood){$('mouth').setAttribute('d',mood==='sad'?'M40 68q10-8 20 0':mood==='wow'?'M42 62q8 14 16 0z':'M40 62q10 10 20 0')}
+let tid=0;
+function startTimer(){
+  clearInterval(tid);
+  if(!isAdv()||st.answered||st.done)return;
+  tid=setInterval(()=>{
+    st.t=Math.max(0,st.t-.1);$('tbar').style.width=(st.t/TL*100)+'%';
+    if(st.t<=0){clearInterval(tid);if(st.step==='prep'){st.pk=-1;st.prepOk=false;st.step='bin'}answer('__to')}
+  },100);
+}
 function render(){
   const total=st.order.length;
-  $('play').hidden=st.done; $('end').classList.toggle('show',st.done);
+  for(const x of $('lv').children)x.classList.toggle('on',x.dataset.l===st.lv);
+  $('home').hidden=!st.home;
+  $('play').hidden=st.done||!!st.home; $('end').classList.toggle('show',st.done&&!st.home);
+  $('qno').hidden=$('score').hidden=$('lv').hidden=!!st.home;
+  if(st.home){clearInterval(tid);face('happy');return}
   $('score').textContent='점수 '+st.score;
-  if(st.done){endScreen();return}
-  const it=ITEMS[st.order[st.i]];
+  if(st.done){clearInterval(tid);endScreen();return}
+  const it=ITEMS[st.order[st.i]],adv=isAdv();
   $('qno').textContent=(st.i+1)+' / '+total;
   $('prog').style.width=(st.i/total*100)+'%';
   $('item').innerHTML=`<svg viewBox="0 0 100 100">${S[it.s]}</svg>`;
   $('item').setAttribute('aria-label',it.n);
   $('item').style.visibility=st.answered?'hidden':'visible';
   $('iname').textContent=it.n; $('idesc').textContent=it.d;
-  binsEl.classList.toggle('locked',st.answered);
+  $('tbarw').hidden=!adv||st.answered; $('tbar').style.width=(st.t/TL*100)+'%';
+  $('prep').hidden=!adv;
+  if(adv){
+    const pre=st.step==='prep';
+    $('pq').textContent=pre?'버리기 전에 어떻게 할까요?':st.prepOk?'준비 완료! 이제 알맞은 수거함을 골라요.':'이렇게 준비해야 해요. 이제 수거함을 골라요.';
+    if(st.answered)$('pq').textContent='버리기 전 준비';
+    $('opts').className=pre?'':'locked';
+    $('opts').innerHTML=st.opt.map(k=>`<button data-k="${k}" class="${pre?'':k===0?'right':k===st.pk?'wrong':''}">${it.p[k]}</button>`).join('');
+    $('q').textContent=pre?'먼저 어떻게 준비할지 골라요. 시간 안에 풀면 보너스 점수!':'끌어다 놓거나, 수거함을 눌러 보세요.';
+  }else $('q').textContent='이 물건은 어디에 버릴까요? 끌어다 놓거나, 수거함을 눌러 보세요.';
+  binsEl.classList.toggle('locked',st.answered||st.step==='prep');
   for(const el of binsEl.children)el.classList.remove('right','wrong','hover');
-  if(!st.answered){$('tip').className='tipbox';$('next').hidden=true;face('happy')}
+  if(!st.answered){$('tip').className='tipbox';$('next').hidden=true;startTimer()}
+}
+function choosePrep(k){
+  if(st.step!=='prep'||st.answered||st.done)return;
+  st.pk=k;st.prepOk=k===0;st.step='bin';
+  if(st.prepOk){st.score+=5;st.prepRight++}
+  face(st.prepOk?'wow':'sad');beep(st.prepOk);render();
 }
 function answer(bid){
-  if(st.answered||st.done)return;
-  const it=ITEMS[st.order[st.i]],ok=bid===it.b;
+  if(st.answered||st.done||st.step==='prep')return;
+  clearInterval(tid);
+  const it=ITEMS[st.order[st.i]],ok=bid===it.b,to=bid==='__to';
   st.answered=true;
-  if(ok){st.score+=10}else{st.miss.push({i:st.order[st.i],g:bid})}
+  let bonus=0;
+  if(ok){st.right++;st.score+=10;if(isAdv()){bonus=Math.round(st.t/TL*5);st.score+=bonus}}
+  if(!ok||st.prepOk===false)st.miss.push({i:st.order[st.i],g:ok?null:bid,pw:st.prepOk===false});
   render();
   $('bin-'+it.b).classList.add('right','pop');
-  if(!ok){$('bin-'+bid).classList.add('wrong','shake')}
+  if(!ok&&!to){$('bin-'+bid).classList.add('wrong','shake')}
   setTimeout(()=>{for(const el of binsEl.children)el.classList.remove('pop','shake')},800);
   const tip=$('tip');tip.className='tipbox show '+(ok?'good':'bad');
-  $('tipt').textContent=ok?['정답이에요!','최고예요!','잘했어요!','딩동댕!'][Math.floor(Math.random()*4)]:'아쉬워요! 정답은 '+B[it.b].name;
+  $('tipt').textContent=to?'시간이 끝났어요! 정답은 '+B[it.b].name:ok?['정답이에요!','최고예요!','잘했어요!','딩동댕!'][Math.floor(Math.random()*4)]+(bonus?` 빠르게 풀어서 +${bonus}점`:''):'아쉬워요! 정답은 '+B[it.b].name;
   $('tipp').textContent=it.t;
   face(ok?'wow':'sad'); beep(ok);
   $('next').hidden=false;
@@ -318,21 +463,21 @@ function answer(bid){
 }
 function next(){
   st.i++;st.answered=false;
-  if(st.i>=st.order.length){st.done=true}
+  if(st.i>=st.order.length){st.done=true}else enterItem();
   render();
 }
 const ga=w=>{const c=w.charCodeAt(w.length-1)-44032;return w+(c>=0&&c<11172&&c%28?'이':'가')};
 const pad=n=>String(n).padStart(2,'0');
 function endScreen(){
-  const total=st.order.length,right=total-st.miss.length,r=right/total,k=r>=.9?3:r>=.6?2:r>0?1:0;
+  const total=st.order.length,right=st.right,r=right/total,k=r>=.9?3:r>=.6?2:r>0?1:0;
   $('stars').textContent='★'.repeat(k)+'☆'.repeat(3-k);
   $('big').innerHTML=right+'<small> / '+total+'</small>';
   $('endt').textContent=r===1?'완벽해요! 지구 지킴이 인증!':r>=.6?'잘했어요! 조금만 더 연습해요':'다시 한번 도전해 볼까요?';
-  $('endp').textContent=`${total}개 중 ${right}개를 맞혔어요 · 점수 ${st.score}점`;
+  $('endp').textContent=`${total}개 중 ${right}개를 맞혔어요`+(isAdv()?` · 준비 ${st.prepRight}개`:'')+` · 점수 ${st.score}점`;
   const d=new Date();$('cdate').textContent=`${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  $('cmode').textContent=st.n?st.n+'문제 모드':'모든 물건 모드';
+  $('cmode').textContent=LV[st.lv]+' 단계 · '+(st.n?st.n+'문제':'모든 물건');
   $('mt').textContent=st.miss.length?'다시 알아볼 물건':'';
-  $('miss').innerHTML=st.miss.map(m=>{const it=ITEMS[m.i];return `<li><b>${it.n}</b>: ${ga(B[m.g].name)} 아니라 <b>${B[it.b].name}</b>에 버려요. ${it.t}</li>`}).join('');
+  $('miss').innerHTML=st.miss.map(m=>{const it=ITEMS[m.i];const w=m.g==='__to'?`시간이 끝났어요. <b>${B[it.b].name}</b>에 버려요.`:m.g?`${ga(B[m.g].name)} 아니라 <b>${B[it.b].name}</b>에 버려요.`:`<b>${B[it.b].name}</b>은 맞았어요.`;return `<li><b>${it.n}</b>: ${w}${m.pw?` 준비: <b>${it.p[0]}</b>.`:''} ${it.t}</li>`}).join('');
   for(const x of $('modes').children)x.classList.toggle('on',+x.dataset.n===st.n);
   $('prog').style.width='100%';face(r>=.6?'wow':'happy');
   window.scrollTo({top:0});
@@ -358,11 +503,17 @@ function beep(ok){try{ac=ac||new (window.AudioContext||window.webkitAudioContext
 binsEl.addEventListener('click',e=>{const b=e.target.closest('.bin');if(b)answer(b.dataset.b)});
 $('next').addEventListener('click',next);
 $('restart').addEventListener('click',()=>newGame(st.n));
+const goHome=()=>{clearInterval(tid);st.home=true;for(const x of $('hmodes').children)x.classList.toggle('on',+x.dataset.n===st.n);render();window.scrollTo({top:0})};
+$('gohome').addEventListener('click',goHome);
+document.querySelector('.lvcards').addEventListener('click',e=>{const b=e.target.closest('.lvc');if(b){newGame(st.n,b.dataset.l);window.scrollTo({top:0})}});
+$('hmodes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('hmodes').children)x.classList.toggle('on',x===b);st.n=+b.dataset.n});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choosePrep(+b.dataset.k)});
+$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===st.lv&&!st.done)return;newGame(st.n,b.dataset.l);window.scrollTo({top:0})});
 $('again').addEventListener('click',()=>{newGame(st.n);window.scrollTo({top:0})});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('modes').children)x.classList.toggle('on',x===b);st.n=+b.dataset.n});
 const ghost=$('ghost');let drag=false,over=null;
 const binAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('.bin'):null};
-$('item').addEventListener('pointerdown',e=>{if(st.answered)return;drag=true;ghost.innerHTML=$('item').innerHTML;ghost.style.display='block';moveG(e);$('item').style.opacity='.3';$('item').setPointerCapture(e.pointerId)});
+$('item').addEventListener('pointerdown',e=>{if(st.answered||st.step==='prep')return;drag=true;ghost.innerHTML=$('item').innerHTML;ghost.style.display='block';moveG(e);$('item').style.opacity='.3';$('item').setPointerCapture(e.pointerId)});
 function moveG(e){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';const b=binAt(e.clientX,e.clientY);if(b!==over){over&&over.classList.remove('hover');over=b;b&&b.classList.add('hover')}}
 $('item').addEventListener('pointermove',e=>{if(drag)moveG(e)});
 const endDrag=e=>{if(!drag)return;drag=false;ghost.style.display='none';$('item').style.opacity='';const b=over;over&&over.classList.remove('hover');over=null;if(b&&e.type==='pointerup')answer(b.dataset.b)};
@@ -372,7 +523,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&st.answered&&!st.don
 
 // ---------- boot ----------
 window.claude?.hot?.snapshot?.(()=>st);
-const start=d=>{if(d&&Array.isArray(d.order)&&d.order.length&&d.order.every(i=>ITEMS[i])){st=d;render()}else newGame(12)};
+const start=d=>{if(d&&Array.isArray(d.order)&&d.order.length&&d.order.every(i=>ITEMS[i])){st=Object.assign({lv:'basic',right:d.order.length-d.miss.length,prepRight:0},d);if(!st.opt)enterItem();render()}else{st.home=true;render()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
