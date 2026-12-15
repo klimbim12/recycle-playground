@@ -187,7 +187,7 @@ main .wrap{padding-block:20px 28px}
         <div class="prep" id="prep" hidden><p class="pq" id="pq"></p><div id="opts"></div></div>
         <div class="tipbox" id="tip"><h3 id="tipt"></h3><p id="tipp"></p></div>
         <button class="next" id="next" hidden>다음 물건</button>
-        <button class="ghostb" id="restart">처음부터 다시</button>
+        <div class="acts"><button class="ghostb" id="restart">처음부터 다시</button><button class="ghostb" id="home2">처음 화면</button></div>
       </div>
       <div class="bins" id="bins"></div>
     </section>
@@ -510,6 +510,7 @@ $('next').addEventListener('click',next);
 $('restart').addEventListener('click',()=>newGame(st.n));
 const goHome=l=>{clearInterval(tid);st.home=true;pickLv(typeof l==='string'?l:st.lv);for(const x of $('hmodes').children)x.classList.toggle('on',+x.dataset.n===st.n);render();window.scrollTo({top:0})};
 $('gohome').addEventListener('click',()=>goHome());
+$('home2').addEventListener('click',()=>goHome());
 let selLv='basic';
 const pickLv=l=>{selLv=l;for(const x of document.querySelectorAll('.lvc')){const on=x.dataset.l===l;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}$('go').textContent=LV[l]+' 단계 시작하기'};
 document.querySelector('.lvcards').addEventListener('click',e=>{const b=e.target.closest('.lvc');if(b)pickLv(b.dataset.l)});
