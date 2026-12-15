@@ -79,6 +79,10 @@ main .wrap{padding-block:20px 28px}
 .lvc span{font-family:"Gowun Dodum",sans-serif;font-size:18px}
 .lvc small{font-family:"Gowun Dodum",sans-serif;font-size:15px;color:var(--soft)}
 .lvc:hover{border-color:var(--sun)}
+.lvc.on{border-color:var(--sky);box-shadow:0 6px 0 var(--sky);background:color-mix(in srgb,var(--sky) 10%,var(--card))}
+.lvc.deep.on{border-color:var(--no);box-shadow:0 6px 0 var(--no);background:color-mix(in srgb,var(--no) 8%,var(--card))}
+.lvc.on::before{content:"✓ 선택됨";font-family:Jua,sans-serif;font-size:16px;color:var(--soft)}
+.go{font-size:24px!important;min-height:60px!important;padding:0 44px!important;margin-top:18px}
 .lvc:active{transform:translateY(3px);box-shadow:0 3px 0 var(--line)}
 .cnt{margin:22px 0 0;font-family:Jua,sans-serif;font-size:20px}
 .rules{background:var(--sky);color:#fff}
@@ -152,12 +156,12 @@ main .wrap{padding-block:20px 28px}
     <section class="home" id="home">
       <h2>어떤 단계로 할까요?</h2>
       <div class="lvcards">
-        <button class="lvc" data-l="basic">
+        <button class="lvc on" data-l="basic" aria-pressed="true">
           <b>기본</b>
           <span>물건을 보고 알맞은 수거함에 넣어요.</span>
           <small>물건 28가지 · 시간 제한 없음</small>
         </button>
-        <button class="lvc deep" data-l="deep">
+        <button class="lvc deep" data-l="deep" aria-pressed="false">
           <b>심화</b>
           <span>헷갈리는 물건이 나오고, 버리기 전에 어떻게 준비할지도 골라요.</span>
           <small>헷갈리는 물건 12가지 추가 · 한 문제 20초 · 빨리 풀면 보너스</small>
@@ -169,6 +173,7 @@ main .wrap{padding-block:20px 28px}
         <button data-n="20">20문제</button>
         <button data-n="28">28문제</button>
       </div>
+      <p><button class="next go" id="go">기본 단계 시작하기</button></p>
     </section>
 
     <section class="stage" id="play">
@@ -503,12 +508,15 @@ function beep(ok){try{ac=ac||new (window.AudioContext||window.webkitAudioContext
 binsEl.addEventListener('click',e=>{const b=e.target.closest('.bin');if(b)answer(b.dataset.b)});
 $('next').addEventListener('click',next);
 $('restart').addEventListener('click',()=>newGame(st.n));
-const goHome=()=>{clearInterval(tid);st.home=true;for(const x of $('hmodes').children)x.classList.toggle('on',+x.dataset.n===st.n);render();window.scrollTo({top:0})};
-$('gohome').addEventListener('click',goHome);
-document.querySelector('.lvcards').addEventListener('click',e=>{const b=e.target.closest('.lvc');if(b){newGame(st.n,b.dataset.l);window.scrollTo({top:0})}});
+const goHome=l=>{clearInterval(tid);st.home=true;pickLv(typeof l==='string'?l:st.lv);for(const x of $('hmodes').children)x.classList.toggle('on',+x.dataset.n===st.n);render();window.scrollTo({top:0})};
+$('gohome').addEventListener('click',()=>goHome());
+let selLv='basic';
+const pickLv=l=>{selLv=l;for(const x of document.querySelectorAll('.lvc')){const on=x.dataset.l===l;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}$('go').textContent=LV[l]+' 단계 시작하기'};
+document.querySelector('.lvcards').addEventListener('click',e=>{const b=e.target.closest('.lvc');if(b)pickLv(b.dataset.l)});
+$('go').addEventListener('click',()=>{newGame(st.n,selLv);window.scrollTo({top:0})});
 $('hmodes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('hmodes').children)x.classList.toggle('on',x===b);st.n=+b.dataset.n});
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choosePrep(+b.dataset.k)});
-$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===st.lv&&!st.done)return;newGame(st.n,b.dataset.l);window.scrollTo({top:0})});
+$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===st.lv&&!st.done)return;goHome(b.dataset.l)});
 $('again').addEventListener('click',()=>{newGame(st.n);window.scrollTo({top:0})});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('modes').children)x.classList.toggle('on',x===b);st.n=+b.dataset.n});
 const ghost=$('ghost');let drag=false,over=null;
