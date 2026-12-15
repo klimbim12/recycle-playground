@@ -56,7 +56,7 @@ main .wrap{padding-block:20px 28px}
 #ghost{position:fixed;width:110px;height:110px;pointer-events:none;z-index:9;display:none;transform:translate(-50%,-50%) rotate(-6deg)}
 .bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;width:100%}
 .bar i{display:block;height:100%;background:var(--sun);width:0;transition:width .3s}
-.lv[hidden]{display:none}.lv{display:flex;background:rgba(0,0,0,.18);border-radius:999px;padding:3px}
+.lv[hidden]{display:none}.homeb{border:0;color:#fff;cursor:pointer;min-height:46px}.homeb:hover{background:rgba(255,255,255,.3)}.homeb[hidden],.pill[hidden]{display:none}.lv{display:flex;background:rgba(0,0,0,.18);border-radius:999px;padding:3px}
 .lv button{border:0;background:transparent;color:#fff;border-radius:999px;min-height:40px;padding:0 16px;font-size:19px}
 .lv button.on{background:var(--sun);color:#3a2a00}
 .tbar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;width:100%}
@@ -149,6 +149,7 @@ a.next{display:inline-flex;align-items:center;text-decoration:none;font-family:J
       <p>물건을 알맞은 수거함에 넣어 지구를 웃게 해 주세요! 잘하게 되면 심화 단계에 도전해요.</p>
     </div>
     <div class="hud">
+      <button class="pill homeb" id="home3">처음으로</button>
       <div class="lv" id="lv" role="group" aria-label="단계"><button data-l="basic" class="on">기본</button><button data-l="deep">심화</button></div>
       <span class="pill" id="qno">1 / 12</span>
       <span class="pill" id="score">점수 0</span>
@@ -432,7 +433,7 @@ function render(){
   for(const x of $('lv').children)x.classList.toggle('on',x.dataset.l===st.lv);
   $('home').hidden=!st.home;
   $('play').hidden=st.done||!!st.home; $('end').classList.toggle('show',st.done&&!st.home);
-  $('qno').hidden=$('score').hidden=$('lv').hidden=!!st.home;
+  $('qno').hidden=$('score').hidden=$('lv').hidden=$('home3').hidden=!!st.home;
   if(st.home){clearInterval(tid);face('happy');return}
   $('score').textContent='점수 '+st.score;
   if(st.done){clearInterval(tid);endScreen();return}
@@ -560,6 +561,7 @@ $('restart').addEventListener('click',()=>newGame(st.n));
 const goHome=l=>{clearInterval(tid);st.home=true;pickLv(typeof l==='string'?l:st.lv);for(const x of $('hmodes').children)x.classList.toggle('on',+x.dataset.n===st.n);render();window.scrollTo({top:0})};
 $('gohome').addEventListener('click',()=>goHome());
 $('home2').addEventListener('click',()=>goHome());
+$('home3').addEventListener('click',()=>goHome());
 let selLv='basic';
 const pickLv=l=>{selLv=l;for(const x of document.querySelectorAll('.lvc')){const on=x.dataset.l===l;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}$('go').textContent=LV[l]+' 단계 시작하기'};
 document.querySelector('.lvcards').addEventListener('click',e=>{const b=e.target.closest('.lvc');if(b)pickLv(b.dataset.l)});
