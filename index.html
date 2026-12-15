@@ -85,6 +85,12 @@ main .wrap{padding-block:20px 28px}
 .go{font-size:24px!important;min-height:60px!important;padding:0 44px!important;margin-top:18px}
 .lvc:active{transform:translateY(3px);box-shadow:0 3px 0 var(--line)}
 .cnt{margin:22px 0 0;font-family:Jua,sans-serif;font-size:20px}
+.shot{position:fixed;inset:0;z-index:20;background:rgba(10,20,30,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+.shot[hidden]{display:none}
+.shotbox{background:var(--card);border-radius:22px;padding:16px;max-width:440px;width:100%;max-height:100%;overflow:auto;text-align:center}
+.shotbox img{width:100%;border-radius:12px;display:block;-webkit-touch-callout:default}
+.shotbox p{font-size:15px;color:var(--soft);margin:10px 0 4px}
+a.next{display:inline-flex;align-items:center;text-decoration:none;font-family:Jua,sans-serif;font-size:18px}
 .rules{background:var(--sky);color:#fff}
 .rules .wrap{padding-block:clamp(28px,4vw,48px)}
 .rules h2{font-size:clamp(28px,4vw,40px);margin:0 0 14px;line-height:1.05}
@@ -207,7 +213,7 @@ main .wrap{padding-block:20px 28px}
       <div class="acts">
         <button class="next" id="again">다시 하기</button>
         <button class="ghostb" id="gohome">처음 화면</button>
-        <button class="ghostb" id="save">이미지로 저장</button>
+        <button class="ghostb" id="save">JPG로 저장</button>
       </div>
       <div class="modes" id="modes">
         <button data-n="12" class="on">12문제</button>
@@ -235,6 +241,17 @@ main .wrap{padding-block:20px 28px}
 </section>
 
 <div id="ghost" aria-hidden="true"></div>
+<div class="shot" id="shot" hidden>
+  <div class="shotbox">
+    <img id="shotimg" alt="결과 카드 이미지">
+    <p>저장이 안 되면 사진을 <b>길게 눌러</b> ‘사진 앱에 저장’을 눌러요.</p>
+    <div class="acts">
+      <a class="next" id="shotdl" href="#">JPG 내려받기</a>
+      <button class="ghostb" id="shotshare">공유·사진에 저장</button>
+      <button class="ghostb" id="shotclose">닫기</button>
+    </div>
+  </div>
+</div>
 
 <script>
 {
@@ -489,16 +506,48 @@ function endScreen(){
 }
 try{$('sname').value=localStorage.getItem('rp-name')||''}catch(e){}
 $('sname').addEventListener('input',()=>{try{localStorage.setItem('rp-name',$('sname').value)}catch(e){}});
+// draw the result card on a canvas (no library) and save as JPG
+async function cardJpg(){
+  try{await Promise.all(['700 40px Jua','20px "Gowun Dodum"'].map(f=>document.fonts&&document.fonts.load(f)))}catch(e){}
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const F=(sz,jua)=>`${sz}px ${jua?'Jua':'"Gowun Dodum"'},"Apple SD Gothic Neo","Malgun Gothic",sans-serif`;
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+  const txt=(t,y,sz,col,jua)=>{g.font=F(sz,jua);g.fillStyle=col;g.textAlign='center';g.fillText(t,W/2,y,W-220)};
+  g.fillStyle='#2f8fe0';g.fillRect(0,0,W,H);
+  g.fillStyle='#1f6fbf';rr(70,84,W-140,H-150,60);g.fill();
+  g.fillStyle='#ffffff';rr(70,70,W-140,H-150,60);g.fill();
+  // earth
+  const ex=W/2,ey=230,r=100;g.fillStyle='#2a7fd4';g.beginPath();g.arc(ex,ey,r,0,7);g.fill();
+  g.save();g.beginPath();g.arc(ex,ey,r,0,7);g.clip();g.fillStyle='#5cc36a';
+  [[-50,-30,46,30],[50,-60,36,24],[45,55,34,20],[-30,40,26,16]].forEach(([dx,dy,a,b])=>{g.beginPath();g.ellipse(ex+dx,ey+dy,a,b,.4,0,7);g.fill()});g.restore();
+  g.fillStyle='#1d2430';[[-27,0],[27,0]].forEach(([dx])=>{g.beginPath();g.arc(ex+dx,ey,11,0,7);g.fill()});
+  g.fillStyle='rgba(255,143,163,.8)';[[-45],[45]].forEach(([dx])=>{g.beginPath();g.arc(ex+dx,ey+24,11,0,7);g.fill()});
+  g.fillStyle='#1d2430';g.beginPath();g.moveTo(ex-20,ey+24);g.quadraticCurveTo(ex,ey+62,ex+20,ey+24);g.closePath();g.fill();
+  txt('분리배출 놀이터 결과',395,48,'#2f8fe0',1);
+  const nm=$('sname').value.trim()||'이름: ____________';
+  txt(nm.startsWith('이름')?nm:'이름  '+nm,490,62,'#1d2430',1);
+  g.strokeStyle='#e6dcc6';g.lineWidth=4;g.setLineDash([14,10]);g.beginPath();g.moveTo(290,520);g.lineTo(W-290,520);g.stroke();
+  txt($('stars').textContent,640,110,'#ffb800',0);
+  const total=st.order.length;
+  g.font=F(220,1);const a=String(st.right),b=' / '+total;const wa=g.measureText(a).width;g.font=F(90,1);const wb=g.measureText(b).width;
+  const x0=W/2-(wa+wb)/2;g.textAlign='left';g.fillStyle='#1d2430';g.font=F(220,1);g.fillText(a,x0,860);g.fillStyle='#5b6575';g.font=F(90,1);g.fillText(b,x0+wa,860);
+  txt($('endt').textContent,970,58,'#1d2430',1);
+  txt($('endp').textContent,1050,38,'#5b6575',0);
+  g.beginPath();g.moveTo(130,1120);g.lineTo(W-130,1120);g.stroke();g.setLineDash([]);
+  g.font=F(36,0);g.fillStyle='#5b6575';g.textAlign='left';g.fillText($('cdate').textContent,140,1185);g.textAlign='right';g.fillText($('cmode').textContent,W-140,1185);
+  return c;
+}
 $('save').addEventListener('click',async()=>{
-  const btn=$('save');btn.textContent='저장 중...';
+  const btn=$('save');btn.textContent='만드는 중...';
   try{
-    if(!window.html2canvas){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-    const c=await html2canvas($('cert'),{backgroundColor:getComputedStyle(document.body).backgroundColor,scale:2});
-    const a=document.createElement('a');a.download='분리배출결과_'+($('sname').value.trim()||'이름없음')+'.png';a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();
-    btn.textContent='저장했어요!';
-  }catch(e){btn.textContent='화면 캡처를 이용해 주세요'}
-  setTimeout(()=>btn.textContent='이미지로 저장',2500);
+    const c=await cardJpg(),url=c.toDataURL('image/jpeg',.92),name='분리배출결과_'+($('sname').value.trim()||'이름없음')+'.jpg';
+    $('shotimg').src=url;$('shotdl').href=url;$('shotdl').download=name;$('shot').hidden=false;
+    $('shotshare').hidden=!(navigator.canShare);
+    $('shotshare').onclick=async()=>{try{const blob=await (await fetch(url)).blob();const f=new File([blob],name,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else $('shotdl').click()}catch(e){}};
+    btn.textContent='JPG로 저장';
+  }catch(e){btn.textContent='화면 캡처를 이용해 주세요';setTimeout(()=>btn.textContent='JPG로 저장',2500)}
 });
+$('shotclose').addEventListener('click',()=>{$('shot').hidden=true});
 
 // ---------- sound ----------
 let ac;
