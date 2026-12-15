@@ -75,7 +75,7 @@ main .wrap{padding-block:20px 28px}
 @media(max-width:600px){.lvcards{grid-template-columns:minmax(0,1fr)}}
 .lvc{background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:24px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 6px 0 var(--line)}
 .lvc b{font-family:Jua,sans-serif;font-weight:400;font-size:44px;line-height:1;color:var(--sky)}
-.lvc.adv b{color:var(--no)}
+.lvc.deep b{color:var(--no)}
 .lvc span{font-family:"Gowun Dodum",sans-serif;font-size:18px}
 .lvc small{font-family:"Gowun Dodum",sans-serif;font-size:15px;color:var(--soft)}
 .lvc:hover{border-color:var(--sun)}
@@ -139,7 +139,7 @@ main .wrap{padding-block:20px 28px}
       <p>물건을 알맞은 수거함에 넣어 지구를 웃게 해 주세요! 잘하게 되면 심화 단계에 도전해요.</p>
     </div>
     <div class="hud">
-      <div class="lv" id="lv" role="group" aria-label="단계"><button data-l="basic" class="on">기본</button><button data-l="adv">심화</button></div>
+      <div class="lv" id="lv" role="group" aria-label="단계"><button data-l="basic" class="on">기본</button><button data-l="deep">심화</button></div>
       <span class="pill" id="qno">1 / 12</span>
       <span class="pill" id="score">점수 0</span>
     </div>
@@ -157,7 +157,7 @@ main .wrap{padding-block:20px 28px}
           <span>물건을 보고 알맞은 수거함에 넣어요.</span>
           <small>물건 28가지 · 시간 제한 없음</small>
         </button>
-        <button class="lvc adv" data-l="adv">
+        <button class="lvc deep" data-l="deep">
           <b>심화</b>
           <span>헷갈리는 물건이 나오고, 버리기 전에 어떻게 준비할지도 골라요.</span>
           <small>물건 40가지 · 한 문제 20초 · 빨리 풀면 보너스</small>
@@ -381,10 +381,10 @@ document.getElementById('guide').innerHTML=BINS.map(b=>`<div style="--c:${b.c}">
 
 // ---------- state ----------
 const $=id=>document.getElementById(id);
-const TL=20,LV={basic:'기본',adv:'심화'};
+const TL=20,LV={basic:'기본',deep:'심화'};
 let st={lv:'basic',n:12,order:[],i:0,score:0,right:0,prepRight:0,miss:[],answered:false,done:false};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const isAdv=()=>st.lv==='adv';
+const isAdv=()=>st.lv==='deep';
 function newGame(n,lv){
   lv=lv||st.lv||'basic';
   const basic=shuffle(ITEMS.map((_,i)=>i).filter(i=>!ITEMS[i].a)),hard=shuffle(ITEMS.map((_,i)=>i).filter(i=>ITEMS[i].a));
